@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are Loved 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: #fff0f5;
+  font-family: 'Nunito', Georgia, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── BUBBLES BG ── */
+.bubble {
+  position: fixed;
+  border-radius: 50%;
+  opacity: 0;
+  animation: bubbleRise linear infinite;
+  pointer-events: none;
+  z-index: 0;
+  border: 2px solid rgba(194,99,122,.25);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.6), rgba(255,182,206,.15));
+}
+@keyframes bubbleRise {
+  0%   { transform: translateY(100vh) scale(0.4); opacity: 0; }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-15vh) scale(1.1); opacity: 0; }
+}
+
+/* ── MUSIC PLAYER ── */
+#musicPlayer {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  z-index: 9000;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .6rem;
+}
+
+.music-bubble {
+  width: 62px; height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7eb3, #e8547a);
+  box-shadow: 0 6px 25px rgba(232,84,122,.45), 0 0 0 4px rgba(255,126,179,.2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 1.6rem;
+  border: none;
+  animation: bouncePulse 2s ease-in-out infinite;
+  transition: transform .2s;
+}
+.music-bubble:hover { transform: scale(1.12); }
+@keyframes bouncePulse {
+  0%,100% { box-shadow: 0 6px 25px rgba(232,84,122,.45), 0 0 0 4px rgba(255,126,179,.2); }
+  50%      { box-shadow: 0 8px 35px rgba(232,84,122,.6), 0 0 0 8px rgba(255,126,179,.15); }
+}
+
+.music-panel {
+  background: white;
+  border-radius: 28px;
+  padding: 1.4rem 1.6rem;
+  box-shadow: 0 10px 50px rgba(194,99,122,.25);
+  min-width: 240px;
+  display: none;
+  flex-direction: column;
+  gap: .8rem;
+  border: 2px solid rgba(255,126,179,.25);
+  animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+.music-panel.open { display: flex; }
+@keyframes popIn {
+  from { transform: scale(0.7) translateY(20px); opacity: 0; }
+  to   { transform: scale(1) translateY(0);      opacity: 1; }
+}
+
+.music-panel-title {
+  font-family: 'Pacifico', cursive;
+  font-size: 1rem; color: #e8547a;
+  text-align: center; letter-spacing: .03em;
+}
+
+.song-display {
+  background: linear-gradient(135deg, #fff0f5, #ffe0ec);
+  border-radius: 18px;
+  padding: .8rem 1rem;
+  text-align: center;
+}
+.song-name {
+  font-size: .85rem; font-weight: 800; color: #c2637a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.song-artist { font-size: .72rem; color: #d4508a; margin-top: .2rem; opacity: .8; }
+
+/* waveform visualiser */
+.wave-bars {
+  display: flex; gap: 3px; align-items: flex-end;
+  justify-content: center; height: 28px; margin: .3rem 0;
+}
+.wave-bar {
+  width: 4px; background: linear-gradient(to top, #e8547a, #ff9ec0);
+  border-radius: 2px;
+  animation: waveDance .8s ease-in-out infinite;
+}
+.wave-bar:nth-child(1){animation-delay:0s;    height:8px;}
+.wave-bar:nth-child(2){animation-delay:.1s;   height:18px;}
+.wave-bar:nth-child(3){animation-delay:.2s;   height:24px;}
+.wave-bar:nth-child(4){animation-delay:.05s;  height:14px;}
+.wave-bar:nth-child(5){animation-delay:.15s;  height:22px;}
+.wave-bar:nth-child(6){animation-delay:.25s;  height:10px;}
+.wave-bar:nth-child(7){animation-delay:.1s;   height:20px;}
+.wave-bar.paused { animation-play-state: paused; }
+@keyframes waveDance {
+  0%,100% { transform: scaleY(0.4); }
+  50%      { transform: scaleY(1.0); }
+}
+
+.music-controls {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+}
+.ctrl-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: none; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, box-shadow .15s;
+}
+.ctrl-btn:hover { transform: scale(1.15); }
+.ctrl-play {
+  width: 48px; height: 48px; font-size: 1.3rem;
+  background: linear-gradient(135deg,#ff7eb3,#e8547a);
+  color: white;
+  box-shadow: 0 4px 16px rgba(232,84,122,.4);
+}
+.ctrl-prev, .ctrl-next {
+  background: #fff0f5; color: #c2637a;
+  box-shadow: 0 2px 10px rgba(194,99,122,.15);
+  font-size: .9rem;
+}
+
+/* progress bar */
+.progress-wrap {
+  background: #ffe0ec; border-radius: 10px; height: 6px;
+  overflow: hidden; cursor: pointer;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7eb3, #e8547a);
+  border-radius: 10px;
+  transition: width .5s linear;
+  width: 0%;
+}
+
+.song-list {
+  display: flex; flex-direction: column; gap: .4rem;
+  max-height: 130px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: #ffb8d0 transparent;
+}
+.song-item {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .45rem .7rem;
+  border-radius: 12px;
+  cursor: pointer; font-size: .78rem;
+  color: #8a5060; transition: background .2s;
+}
+.song-item:hover, .song-item.active {
+  background: #fff0f5; color: #c2637a; font-weight: 700;
+}
+.song-item.active::before { content: '♪ '; color: #e8547a; }
+.song-num { color: #e8547a; font-weight: 800; min-width: 16px; }
+
+/* ── FLOATING HEARTS BG ── */
+.hearts-bg {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.fheart {
+  position: absolute;
+  font-size: 1.2rem;
+  animation: floatUp linear infinite;
+  opacity: 0;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) scale(0.5) rotate(-10deg); opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(-10vh) scale(1.2) rotate(10deg); opacity: 0; }
+}
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+  background: linear-gradient(135deg, #ffe0ec 0%, #fff0f5 40%, #ffd6e8 70%, #ffe8f0 100%);
+  overflow: hidden;
+}
+
+/* big SVG illustration in hero */
+.hero-girl {
+  width: min(380px, 90vw);
+  margin-bottom: 2.5rem;
+  animation: bobble 4s ease-in-out infinite;
+  filter: drop-shadow(0 20px 40px rgba(194,99,122,.25));
+}
+@keyframes bobble {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+.hero-title {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  color: #c2637a;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  text-shadow: 0 4px 0 rgba(194,99,122,.15), 0 2px 20px rgba(194,99,122,.2);
+  animation: fadeUp 1.2s ease forwards; opacity: 0;
+}
+.hero-title span { color: #e8547a; }
+.hero-sub {
+  margin-top: 1rem;
+  font-size: 1.1rem;
+  color: #b07090;
+  letter-spacing: .08em;
+  animation: fadeUp 1.6s ease forwards; opacity: 0;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.hero-btn {
+  margin-top: 2rem;
+  padding: .9rem 2.5rem;
+  background: linear-gradient(135deg, #e8547a, #c2637a);
+  color: white;
+  border: none; border-radius: 50px;
+  font-size: 1rem; letter-spacing: .12em;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(194,99,122,.4);
+  animation: fadeUp 2s ease forwards; opacity: 0;
+  transition: transform .2s, box-shadow .2s;
+}
+.hero-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(194,99,122,.5); }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+
+.sec-title {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  color: #c2637a;
+  text-align: center;
+  margin-bottom: .5rem;
+  text-shadow: 0 3px 0 rgba(194,99,122,.12);
+}
+.sec-sub {
+  text-align: center;
+  color: #d4508a;
+  font-size: .88rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+  font-weight: 700;
+}
+
+/* ── AFFIRMATION CARDS ── */
+#affirmations {
+  padding: 6rem 2rem;
+  background: linear-gradient(180deg, #fff5f8 0%, #ffe8f2 100%);
+}
+.aff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.aff-card {
+  background: white;
+  border-radius: 30px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 8px 0 rgba(194,99,122,.12), 0 12px 40px rgba(194,99,122,.1);
+  transition: transform .3s, box-shadow .3s;
+  cursor: default;
+  border: 3px solid rgba(255,126,179,.2);
+  opacity: 0; transform: translateY(30px) scale(.95);
+  transition: opacity .7s ease, transform .7s ease, box-shadow .3s;
+}
+.aff-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+.aff-card:hover { box-shadow: 0 12px 0 rgba(194,99,122,.15), 0 20px 60px rgba(194,99,122,.2); transform: translateY(-8px) scale(1.03); }
+.aff-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+.aff-text {
+  font-size: 1.15rem;
+  color: #5a2a3a;
+  line-height: 1.7;
+  font-style: italic;
+}
+.aff-author { margin-top: .8rem; font-size: .75rem; letter-spacing: .2em; color: #c2637a; }
+
+/* ── ILLUSTRATION ROW ── */
+.illus-row {
+  display: flex; gap: 0; overflow: hidden;
+}
+.illus-cell {
+  flex: 1; min-height: 280px;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 1rem;
+  position: relative; overflow: hidden;
+  cursor: pointer;
+  transition: flex .5s ease;
+}
+.illus-cell:hover { flex: 1.6; }
+.illus-cell svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+.illus-label {
+  position: relative; z-index: 2;
+  font-size: .8rem; letter-spacing: .2em;
+  text-transform: uppercase; color: white;
+  text-shadow: 0 1px 8px rgba(0,0,0,.4);
+  background: rgba(0,0,0,.18);
+  padding: .3rem .8rem; border-radius: 20px;
+  backdrop-filter: blur(4px);
+}
+
+/* ── LOVE LETTER ── */
+#loveletter {
+  padding: 6rem 2rem;
+  background: linear-gradient(135deg, #fff0f5, #ffd6e8 50%, #fff5f8);
+  text-align: center;
+}
+.letter-box {
+  max-width: 680px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 28px;
+  padding: 3.5rem 3rem;
+  box-shadow: 0 20px 80px rgba(194,99,122,.18);
+  position: relative;
+  border: 2px solid rgba(194,99,122,.1);
+}
+.letter-box::before {
+  content: '💌';
+  position: absolute;
+  top: -1.5rem; left: 50%; transform: translateX(-50%);
+  font-size: 2.5rem;
+}
+.letter-text {
+  font-size: 1.1rem;
+  color: #5a2a3a;
+  line-height: 2;
+  font-style: italic;
+}
+.letter-text p { margin-bottom: 1.2rem; }
+.letter-sign { color: #c2637a; font-size: 1.3rem; margin-top: 1.5rem; }
+
+/* ── QUOTE TICKER ── */
+.ticker-wrap {
+  padding: 2rem 0;
+  background: linear-gradient(90deg, #e8547a, #c2637a, #d4508a, #e8547a);
+  overflow: hidden;
+}
+.ticker {
+  display: flex; gap: 4rem;
+  animation: tick 25s linear infinite;
+  white-space: nowrap; width: max-content;
+}
+@keyframes tick { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+.tick-item { font-size: 1rem; color: white; letter-spacing: .1em; opacity: .9; }
+.tick-item span { opacity: .6; }
+
+/* ── GALLERY OF JOY ── */
+#gallery {
+  padding: 6rem 2rem;
+  background: #fff5f8;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 260px);
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.gallery-grid > div:first-child { grid-row: span 2; }
+.g-cell {
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: transform .3s;
+}
+.g-cell:hover { transform: scale(1.03); }
+.g-cell svg { width: 100%; height: 100%; display: block; }
+.g-label {
+  position: absolute; bottom: 1rem; left: 1rem;
+  color: white; font-size: .85rem; font-style: italic;
+  text-shadow: 0 1px 8px rgba(0,0,0,.5);
+}
+
+/* ── FEEL GOOD TIPS ── */
+#tips {
+  padding: 6rem 2rem;
+  background: linear-gradient(135deg, #ffd6e8, #fff0f5, #ffe8d6);
+}
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.tip-card {
+  background: white;
+  border-radius: 28px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 6px 0 rgba(194,99,122,.12), 0 10px 30px rgba(194,99,122,.1);
+  border: 3px solid rgba(255,182,210,.25);
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .6s, transform .6s, box-shadow .3s;
+}
+.tip-card.visible { opacity:1; transform:translateY(0); }
+.tip-card:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 10px 0 rgba(194,99,122,.15), 0 16px 50px rgba(194,99,122,.2); }
+.tip-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; }
+.tip-title { font-size: 1rem; color: #c2637a; font-weight: 600; letter-spacing: .05em; margin-bottom: .5rem; }
+.tip-desc { font-size: .85rem; color: #8a5060; line-height: 1.6; font-style: italic; }
+
+/* ── BIG FINAL MESSAGE ── */
+#finale {
+  padding: 8rem 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, #e8547a 0%, #c2637a 50%, #d4508a 100%);
+  position: relative; overflow: hidden;
+}
+#finale::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M30 10 C20 10 10 18 10 28 C10 40 30 50 30 50 C30 50 50 40 50 28 C50 18 40 10 30 10Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.finale-title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  color: white;
+  text-shadow: 0 4px 30px rgba(0,0,0,.2);
+  position: relative; z-index: 1;
+  line-height: 1.3;
+}
+.finale-sub {
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+  color: rgba(255,255,255,.85);
+  letter-spacing: .1em;
+  position: relative; z-index: 1;
+}
+.finale-hearts {
+  margin-top: 2rem;
+  font-size: 2.5rem;
+  animation: pulse 2s ease-in-out infinite;
+  position: relative; z-index: 1;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+
+footer {
+  padding: 2rem;
+  text-align: center;
+  background: #fff0f5;
+  color: #c2637a;
+  font-size: .85rem;
+  letter-spacing: .15em;
+}
+
+/* reveal */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+@media(max-width:700px){
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .gallery-grid>div:first-child{grid-row:span 1;}
+  .illus-row{flex-wrap:wrap;}
+  .illus-cell{flex-basis:48%;min-height:200px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBox"></div>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <!-- Big SVG Girl Illustration -->
+  <svg class="hero-girl" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg1" cx="50%" cy="60%" r="55%">
+        <stop offset="0%" stop-color="#ffe0ec"/>
+        <stop offset="100%" stop-color="#ffc8dc"/>
+      </radialGradient>
+      <radialGradient id="skin1" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#f5c8a0"/>
+        <stop offset="100%" stop-color="#e8a870"/>
+      </radialGradient>
+    </defs>
+    <!-- Background circle -->
+    <circle cx="200" cy="220" r="190" fill="url(#bg1)" opacity=".5"/>
+    <!-- Dress -->
+    <ellipse cx="200" cy="360" rx="110" ry="80" fill="#e8547a"/>
+    <path d="M130 300 Q150 390 200 400 Q250 390 270 300 Q240 320 200 325 Q160 320 130 300Z" fill="#c2637a"/>
+    <!-- Body -->
+    <rect x="168" y="220" width="64" height="90" rx="20" fill="url(#skin1)"/>
+    <!-- Arms -->
+    <ellipse cx="135" cy="260" rx="22" ry="14" fill="url(#skin1)" transform="rotate(-30 135 260)"/>
+    <ellipse cx="265" cy="260" rx="22" ry="14" fill="url(#skin1)" transform="rotate(30 265 260)"/>
+    <!-- Hands holding flowers -->
+    <circle cx="118" cy="272" r="10" fill="#f5c8a0"/>
+    <circle cx="282" cy="272" r="10" fill="#f5c8a0"/>
+    <!-- Flowers in hands -->
+    <g transform="translate(100,258)">
+      <circle cx="0" cy="-18" r="6" fill="#ff9ec0"/>
+      <circle cx="6" cy="-14" r="5" fill="#ffb8d0"/>
+      <circle cx="-6" cy="-14" r="5" fill="#ff8ab0"/>
+      <circle cx="0" cy="-10" r="4" fill="#ffe0ec"/>
+      <line x1="0" y1="-8" x2="0" y2="2" stroke="#4a8a4a" stroke-width="2"/>
+    </g>
+    <g transform="translate(285,258)">
+      <circle cx="0" cy="-18" r="6" fill="#ffd070"/>
+      <circle cx="6" cy="-14" r="5" fill="#ffe090"/>
+      <circle cx="-6" cy="-14" r="5" fill="#ffcc60"/>
+      <circle cx="0" cy="-10" r="4" fill="#fff5c0"/>
+      <line x1="0" y1="-8" x2="0" y2="2" stroke="#4a8a4a" stroke-width="2"/>
+    </g>
+    <!-- Head -->
+    <circle cx="200" cy="150" r="72" fill="url(#skin1)"/>
+    <!-- Hair -->
+    <ellipse cx="200" cy="105" rx="72" ry="52" fill="#3a2010"/>
+    <path d="M130 130 Q110 160 115 200 Q125 155 145 145Z" fill="#3a2010"/>
+    <path d="M270 130 Q290 160 285 200 Q275 155 255 145Z" fill="#3a2010"/>
+    <!-- Hair highlights -->
+    <path d="M155 95 Q180 85 205 88" stroke="#6a4020" stroke-width="3" fill="none" opacity=".5"/>
+    <!-- Eyes (happy, smiling) -->
+    <path d="M170 148 Q178 140 186 148" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M214 148 Q222 140 230 148" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Eye sparkles -->
+    <circle cx="183" cy="147" r="2" fill="white"/>
+    <circle cx="227" cy="147" r="2" fill="white"/>
+    <!-- Rosy cheeks -->
+    <ellipse cx="168" cy="162" rx="14" ry="8" fill="#f0a0b0" opacity=".5"/>
+    <ellipse cx="232" cy="162" rx="14" ry="8" fill="#f0a0b0" opacity=".5"/>
+    <!-- Smile -->
+    <path d="M182 172 Q200 188 218 172" stroke="#d06070" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Nose -->
+    <circle cx="200" cy="160" r="3" fill="#d09070" opacity=".5"/>
+    <!-- Hair flowers / accessories -->
+    <g transform="translate(148,102)">
+      <circle cx="0" cy="0" r="8" fill="#ff9ec0"/>
+      <circle cx="0" cy="0" r="4" fill="#fff0f5"/>
+    </g>
+    <g transform="translate(262,108)">
+      <circle cx="0" cy="0" r="7" fill="#ffd070"/>
+      <circle cx="0" cy="0" r="3.5" fill="#fff5c0"/>
+    </g>
+    <!-- Floating hearts around girl -->
+    <text x="55" y="140" font-size="18" fill="#e8547a" opacity=".7">♥</text>
+    <text x="320" y="120" font-size="22" fill="#c2637a" opacity=".6">♥</text>
+    <text x="80" y="300" font-size="14" fill="#d4508a" opacity=".5">♥</text>
+    <text x="305" y="290" font-size="16" fill="#e8547a" opacity=".6">♥</text>
+    <text x="170" y="50" font-size="12" fill="#c2637a" opacity=".5">♥</text>
+    <text x="230" y="45" font-size="14" fill="#e8547a" opacity=".4">♥</text>
+  </svg>
+
+  <h1 class="hero-title">You Are <span>Beautiful</span><br>& Deeply Loved 🌸</h1>
+  <p class="hero-sub">A little page made just for you ✨</p>
+  <button class="hero-btn" onclick="document.getElementById('affirmations').scrollIntoView({behavior:'smooth'})">Read Your Love Notes 💌</button>
+</section>
+
+<!-- ══════════ AFFIRMATION CARDS ══════════ -->
+<section id="affirmations">
+  <h2 class="sec-title reveal">💖 Things You Should Know</h2>
+  <p class="sec-sub reveal">little reminders for your heart</p>
+  <div class="aff-grid" id="affGrid"></div>
+</section>
+
+<!-- ══════════ ILLUSTRATION ROW 1 ══════════ -->
+<div class="illus-row">
+
+  <!-- Girl reading a book -->
+  <div class="illus-cell">
+    <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <rect width="300" height="280" fill="#ffd6e8"/>
+      <ellipse cx="150" cy="280" rx="140" ry="40" fill="#ffb8cc" opacity=".4"/>
+      <!-- body sitting -->
+      <ellipse cx="150" cy="230" rx="55" ry="60" fill="#e8547a"/>
+      <!-- head -->
+      <circle cx="150" cy="130" r="55" fill="#f5c8a0"/>
+      <!-- hair -->
+      <ellipse cx="150" cy="92" rx="55" ry="40" fill="#3a2010"/>
+      <path d="M100 115 Q85 145 88 175" stroke="#3a2010" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <!-- eyes reading (down) -->
+      <ellipse cx="136" cy="135" rx="6" ry="4" fill="#3a2010"/>
+      <ellipse cx="164" cy="135" rx="6" ry="4" fill="#3a2010"/>
+      <!-- smile -->
+      <path d="M138 152 Q150 162 162 152" stroke="#d06070" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- cheeks -->
+      <ellipse cx="122" cy="145" rx="10" ry="6" fill="#f0a0b0" opacity=".5"/>
+      <ellipse cx="178" cy="145" rx="10" ry="6" fill="#f0a0b0" opacity=".5"/>
+      <!-- book -->
+      <rect x="110" y="195" width="80" height="55" rx="4" fill="#fff0f5" stroke="#c2637a" stroke-width="2"/>
+      <line x1="150" y1="196" x2="150" y2="249" stroke="#c2637a" stroke-width="1.5"/>
+      <line x1="120" y1="215" x2="145" y2="215" stroke="#f0a0b0" stroke-width="1.5"/>
+      <line x1="120" y1="225" x2="145" y2="225" stroke="#f0a0b0" stroke-width="1.5"/>
+      <line x1="155" y1="215" x2="180" y2="215" stroke="#f0a0b0" stroke-width="1.5"/>
+      <!-- hearts floating -->
+      <text x="60" y="100" font-size="16" fill="#e8547a" opacity=".7">♥</text>
+      <text x="215" y="80" font-size="14" fill="#c2637a" opacity=".6">♥</text>
+    </svg>
+    <span class="illus-label">✨ She reads & dreams</span>
+  </div>
+
+  <!-- Girl dancing -->
+  <div class="illus-cell">
+    <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <rect width="300" height="280" fill="#c8f0d8"/>
+      <ellipse cx="150" cy="280" rx="140" ry="40" fill="#a8e0b8" opacity=".4"/>
+      <!-- dress flowing -->
+      <path d="M120 200 Q100 260 150 270 Q200 260 180 200 Q165 230 150 235 Q135 230 120 200Z" fill="#4a9a6a"/>
+      <path d="M130 200 Q150 210 170 200 L165 160 Q150 170 135 160Z" fill="#5aaa7a"/>
+      <!-- arms up dancing -->
+      <path d="M135 170 Q100 140 80 120" stroke="#f5c8a0" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M165 170 Q200 140 220 120" stroke="#f5c8a0" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <!-- hands -->
+      <circle cx="78" cy="118" r="10" fill="#f5c8a0"/>
+      <circle cx="222" cy="118" r="10" fill="#f5c8a0"/>
+      <!-- stars in hands -->
+      <text x="66" y="112" font-size="14" fill="#ffd070">★</text>
+      <text x="215" y="112" font-size="14" fill="#ffd070">★</text>
+      <!-- head -->
+      <circle cx="150" cy="110" r="52" fill="#f5c8a0"/>
+      <!-- hair up -->
+      <ellipse cx="150" cy="73" rx="52" ry="38" fill="#3a2010"/>
+      <ellipse cx="150" cy="60" rx="28" ry="22" fill="#3a2010"/>
+      <!-- happy eyes -->
+      <path d="M132 108 Q140 100 148 108" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M152 108 Q160 100 168 108" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- big smile -->
+      <path d="M134 126 Q150 142 166 126" stroke="#d06070" stroke-width="3" fill="#ffeef2" stroke-linecap="round"/>
+      <!-- cheeks -->
+      <ellipse cx="120" cy="120" rx="12" ry="7" fill="#f0a0b0" opacity=".6"/>
+      <ellipse cx="180" cy="120" rx="12" ry="7" fill="#f0a0b0" opacity=".6"/>
+      <!-- music notes -->
+      <text x="40" y="80" font-size="20" fill="#4a9a6a" opacity=".8">♪</text>
+      <text x="240" y="90" font-size="18" fill="#4a9a6a" opacity=".7">♫</text>
+      <text x="55" y="180" font-size="14" fill="#4a9a6a" opacity=".6">♪</text>
+    </svg>
+    <span class="illus-label">💃 She dances with joy</span>
+  </div>
+
+  <!-- Girl with flowers -->
+  <div class="illus-cell">
+    <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <rect width="300" height="280" fill="#fff0c0"/>
+      <ellipse cx="150" cy="280" rx="140" ry="40" fill="#ffe090" opacity=".4"/>
+      <!-- body -->
+      <ellipse cx="150" cy="235" rx="52" ry="58" fill="#d4508a"/>
+      <!-- big flower bouquet -->
+      <line x1="150" y1="255" x2="150" y2="195" stroke="#4a8a4a" stroke-width="4"/>
+      <line x1="150" y1="230" x2="130" y2="210" stroke="#4a8a4a" stroke-width="3"/>
+      <line x1="150" y1="225" x2="170" y2="205" stroke="#4a8a4a" stroke-width="3"/>
+      <!-- flowers -->
+      <g transform="translate(150,185)"><circle cx="0" cy="0" r="12" fill="#ff9ec0"/><circle cx="0" cy="0" r="5" fill="#fff0f5"/></g>
+      <g transform="translate(128,208)"><circle cx="0" cy="0" r="10" fill="#ffd070"/><circle cx="0" cy="0" r="4" fill="#fff5c0"/></g>
+      <g transform="translate(172,203)"><circle cx="0" cy="0" r="10" fill="#ff7ea0"/><circle cx="0" cy="0" r="4" fill="#fff0f5"/></g>
+      <g transform="translate(138,173)"><circle cx="0" cy="0" r="8" fill="#c2637a"/><circle cx="0" cy="0" r="3" fill="#fff0f5"/></g>
+      <g transform="translate(162,170)"><circle cx="0" cy="0" r="9" fill="#ffb840"/><circle cx="0" cy="0" r="3.5" fill="#fff5c0"/></g>
+      <!-- head -->
+      <circle cx="150" cy="118" r="54" fill="#f5c8a0"/>
+      <!-- long hair -->
+      <ellipse cx="150" cy="82" rx="54" ry="40" fill="#3a2010"/>
+      <path d="M100 108 Q82 160 88 210" stroke="#3a2010" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M200 108 Q218 160 212 210" stroke="#3a2010" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <!-- eyes smiling -->
+      <path d="M128 116 Q136 108 144 116" stroke="#3a2010" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <path d="M156 116 Q164 108 172 116" stroke="#3a2010" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <circle cx="141" cy="115" r="1.8" fill="white"/>
+      <circle cx="169" cy="115" r="1.8" fill="white"/>
+      <!-- cheeks -->
+      <ellipse cx="122" cy="128" rx="12" ry="7" fill="#f0a0b0" opacity=".55"/>
+      <ellipse cx="178" cy="128" rx="12" ry="7" fill="#f0a0b0" opacity=".55"/>
+      <!-- smile -->
+      <path d="M134 138 Q150 152 166 138" stroke="#d06070" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- sparkles -->
+      <text x="42" y="90" font-size="16" fill="#ffd070" opacity=".8">✦</text>
+      <text x="235" y="75" font-size="14" fill="#ffd070" opacity=".7">✦</text>
+      <text x="60" y="200" font-size="12" fill="#c2637a" opacity=".6">✦</text>
+    </svg>
+    <span class="illus-label">🌸 She blossoms every day</span>
+  </div>
+
+  <!-- Girl with stars/night sky -->
+  <div class="illus-cell">
+    <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <rect width="300" height="280" fill="#1a1040"/>
+      <ellipse cx="150" cy="280" rx="140" ry="40" fill="#2a1a60" opacity=".5"/>
+      <!-- stars bg -->
+      <circle cx="50" cy="30" r="2" fill="white" opacity=".8"/>
+      <circle cx="250" cy="25" r="1.5" fill="white" opacity=".7"/>
+      <circle cx="30" cy="100" r="1.5" fill="white" opacity=".6"/>
+      <circle cx="275" cy="90" r="2" fill="white" opacity=".8"/>
+      <circle cx="80" cy="55" r="1" fill="white" opacity=".5"/>
+      <circle cx="230" cy="60" r="1.5" fill="white" opacity=".6"/>
+      <text x="38" y="52" font-size="12" fill="#ffd070" opacity=".9">★</text>
+      <text x="240" y="45" font-size="10" fill="#ffd070" opacity=".8">★</text>
+      <text x="65" y="150" font-size="8" fill="white" opacity=".5">✦</text>
+      <text x="225" y="130" font-size="10" fill="white" opacity=".6">✦</text>
+      <!-- moon -->
+      <path d="M255 50 Q280 65 265 85 Q248 68 255 50Z" fill="#ffd070"/>
+      <!-- dress -->
+      <path d="M115 200 Q100 265 150 270 Q200 265 185 200 Q165 225 150 228 Q135 225 115 200Z" fill="#4a3090"/>
+      <path d="M130 200 Q150 212 170 200 L165 158 Q150 168 135 158Z" fill="#5a3aa0"/>
+      <!-- head -->
+      <circle cx="150" cy="115" r="52" fill="#f0b890"/>
+      <!-- hair long dark -->
+      <ellipse cx="150" cy="78" rx="52" ry="38" fill="#1a0a20"/>
+      <path d="M100 108 Q80 155 84 200" stroke="#1a0a20" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M200 108 Q220 155 216 200" stroke="#1a0a20" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <!-- eyes looking up at stars -->
+      <ellipse cx="136" cy="118" rx="7" ry="5" fill="#1a0a20"/>
+      <ellipse cx="164" cy="118" rx="7" ry="5" fill="#1a0a20"/>
+      <circle cx="139" cy="115" r="2.5" fill="white"/>
+      <circle cx="167" cy="115" r="2.5" fill="white"/>
+      <!-- peaceful smile -->
+      <path d="M136 132 Q150 144 164 132" stroke="#c06870" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- cheeks -->
+      <ellipse cx="122" cy="126" rx="10" ry="6" fill="#e09090" opacity=".5"/>
+      <ellipse cx="178" cy="126" rx="10" ry="6" fill="#e09090" opacity=".5"/>
+      <!-- arm pointing at stars -->
+      <path d="M170 168 Q210 148 230 120" stroke="#f0b890" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <circle cx="233" cy="118" r="9" fill="#f0b890"/>
+    </svg>
+    <span class="illus-label">🌙 She reaches for stars</span>
+  </div>
+
+</div>
+
+<!-- ══════════ LOVE LETTER ══════════ -->
+<section id="loveletter">
+  <h2 class="sec-title reveal">A Letter Just For You 💌</h2>
+  <p class="sec-sub reveal">read this slowly, with your heart</p>
+  <div class="letter-box reveal">
+    <div class="letter-text">
+      <p>Hey you. Yes, <em>you</em>. 🌸</p>
+      <p>I just wanted to remind you of something you might have forgotten — you are <strong style="color:#c2637a;">absolutely wonderful</strong>. The way you laugh, the way you care, the way you show up every single day — it matters more than you know.</p>
+      <p>You have survived 100% of your hardest days. Every single one. That makes you <em>stronger than you realise</em>.</p>
+      <p>You deserve flowers — not just on special days, but on random Tuesdays. You deserve long hugs, warm tea, and someone who notices the little things about you.</p>
+      <p>Your kindness is a superpower. 💛 Your smile can brighten a whole room. And your heart? It is one of the most beautiful things in this world.</p>
+      <p>So today, and every day — <strong style="color:#c2637a;">choose yourself. Love yourself. Be proud of yourself.</strong></p>
+      <p>You are enough. You have always been enough. 🌹</p>
+    </div>
+    <div class="letter-sign">With all the love in the world 🌸</div>
+  </div>
+</section>
+
+<!-- ══════════ TICKER ══════════ -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="tick-item">You are loved 💕 <span>✦</span></span>
+    <span class="tick-item">You are enough ✨ <span>✦</span></span>
+    <span class="tick-item">You are beautiful 🌸 <span>✦</span></span>
+    <span class="tick-item">You are strong 💪 <span>✦</span></span>
+    <span class="tick-item">You are worthy 🌟 <span>✦</span></span>
+    <span class="tick-item">You deserve happiness 🌈 <span>✦</span></span>
+    <span class="tick-item">You matter so much 💖 <span>✦</span></span>
+    <span class="tick-item">You are loved 💕 <span>✦</span></span>
+    <span class="tick-item">You are enough ✨ <span>✦</span></span>
+    <span class="tick-item">You are beautiful 🌸 <span>✦</span></span>
+    <span class="tick-item">You are strong 💪 <span>✦</span></span>
+    <span class="tick-item">You deserve happiness 🌈 <span>✦</span></span>
+    <span class="tick-item">You matter so much 💖 <span>✦</span></span>
+    <span class="tick-item">You are worthy 🌟 <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ══════════ GALLERY OF JOY ══════════ -->
+<section id="gallery">
+  <h2 class="sec-title reveal">🎨 A Gallery of Happy</h2>
+  <p class="sec-sub reveal">little moments that make life beautiful</p>
+  <div class="gallery-grid">
+
+    <!-- Big cell: Girl in garden -->
+    <div class="g-cell" style="background:#e8f5e0;">
+      <svg viewBox="0 0 400 540" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="540" fill="#d4f0c0"/>
+        <!-- sky gradient -->
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b8e8ff"/><stop offset="100%" stop-color="#d4f0c0"/></linearGradient></defs>
+        <rect width="400" height="280" fill="url(#sky)"/>
+        <!-- sun -->
+        <circle cx="340" cy="60" r="40" fill="#ffd070" opacity=".9"/>
+        <circle cx="340" cy="60" r="28" fill="#ffe090"/>
+        <!-- clouds -->
+        <ellipse cx="80" cy="80" rx="55" ry="25" fill="white" opacity=".8"/>
+        <ellipse cx="60" cy="90" rx="35" ry="20" fill="white" opacity=".7"/>
+        <ellipse cx="100" cy="90" rx="35" ry="20" fill="white" opacity=".7"/>
+        <ellipse cx="240" cy="60" rx="45" ry="20" fill="white" opacity=".7"/>
+        <!-- ground -->
+        <rect x="0" y="320" width="400" height="220" fill="#7ab850"/>
+        <ellipse cx="200" cy="320" rx="200" ry="25" fill="#8acc60"/>
+        <!-- flowers in garden -->
+        <line x1="80" y1="320" x2="80" y2="280" stroke="#4a8a4a" stroke-width="3"/>
+        <circle cx="80" cy="272" r="14" fill="#ff9ec0"/>
+        <circle cx="80" cy="272" r="6" fill="#fff0f5"/>
+        <line x1="120" y1="320" x2="120" y2="290" stroke="#4a8a4a" stroke-width="3"/>
+        <circle cx="120" cy="282" r="12" fill="#ffd070"/>
+        <circle cx="120" cy="282" r="5" fill="#fff5c0"/>
+        <line x1="280" y1="320" x2="280" y2="285" stroke="#4a8a4a" stroke-width="3"/>
+        <circle cx="280" cy="277" r="13" fill="#c2637a"/>
+        <circle cx="280" cy="277" r="5" fill="#fff0f5"/>
+        <line x1="320" y1="320" x2="320" y2="292" stroke="#4a8a4a" stroke-width="3"/>
+        <circle cx="320" cy="284" r="11" fill="#ff7ea0"/>
+        <circle cx="320" cy="284" r="4.5" fill="#fff0f5"/>
+        <!-- butterfly -->
+        <ellipse cx="160" cy="230" rx="18" ry="10" fill="#ff9ec0" opacity=".8" transform="rotate(-20 160 230)"/>
+        <ellipse cx="180" cy="228" rx="15" ry="9" fill="#ffd070" opacity=".8" transform="rotate(20 180 228)"/>
+        <line x1="170" y1="230" x2="170" y2="238" stroke="#3a2010" stroke-width="2"/>
+        <!-- girl standing -->
+        <ellipse cx="200" cy="480" rx="65" ry="65" fill="#d4508a"/>
+        <rect x="172" y="340" width="56" height="80" rx="18" fill="#f5c8a0"/>
+        <!-- arms -->
+        <path d="M172 360 Q140 340 118 325" stroke="#f5c8a0" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M228 360 Q260 340 282 325" stroke="#f5c8a0" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <circle cx="115" cy="322" r="10" fill="#f5c8a0"/>
+        <circle cx="285" cy="322" r="10" fill="#f5c8a0"/>
+        <!-- head -->
+        <circle cx="200" cy="270" r="65" fill="#f5c8a0"/>
+        <!-- hair -->
+        <ellipse cx="200" cy="223" rx="65" ry="48" fill="#3a2010"/>
+        <path d="M138 255 Q118 305 122 355" stroke="#3a2010" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M262 255 Q282 305 278 355" stroke="#3a2010" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <!-- big happy eyes -->
+        <path d="M178 266 Q188 256 198 266" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M202 266 Q212 256 222 266" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="195" cy="265" r="2.5" fill="white"/>
+        <circle cx="219" cy="265" r="2.5" fill="white"/>
+        <!-- big smile -->
+        <path d="M180 284 Q200 302 220 284" stroke="#d06070" stroke-width="3" fill="#ffeef2" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <ellipse cx="172" cy="278" rx="14" ry="9" fill="#f0a0b0" opacity=".55"/>
+        <ellipse cx="228" cy="278" rx="14" ry="9" fill="#f0a0b0" opacity=".55"/>
+        <!-- flower in hair -->
+        <circle cx="155" cy="228" r="10" fill="#ff9ec0"/>
+        <circle cx="155" cy="228" r="4" fill="white"/>
+        <!-- hearts -->
+        <text x="40" y="200" font-size="20" fill="#e8547a" opacity=".7">♥</text>
+        <text x="330" y="180" font-size="18" fill="#c2637a" opacity=".6">♥</text>
+      </svg>
+      <span class="g-label">She is blooming 🌸</span>
+    </div>
+
+    <!-- Girl with coffee -->
+    <div class="g-cell" style="background:#fff5e0;">
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="260" fill="#fff5e0"/>
+        <!-- cozy bg details -->
+        <circle cx="40" cy="40" r="30" fill="#ffd090" opacity=".3"/>
+        <circle cx="260" cy="220" r="40" fill="#ffd090" opacity=".2"/>
+        <!-- body sitting cozy -->
+        <ellipse cx="150" cy="215" rx="65" ry="50" fill="#c27a30"/>
+        <!-- sweater texture lines -->
+        <path d="M110 200 Q150 195 190 200" stroke="#a06020" stroke-width="2" fill="none" opacity=".4"/>
+        <path d="M108 210 Q150 205 192 210" stroke="#a06020" stroke-width="2" fill="none" opacity=".4"/>
+        <!-- hands holding cup -->
+        <ellipse cx="125" cy="215" rx="18" ry="12" fill="#f5c8a0"/>
+        <ellipse cx="175" cy="215" rx="18" ry="12" fill="#f5c8a0"/>
+        <!-- coffee cup -->
+        <rect x="128" y="202" width="44" height="32" rx="5" fill="white" stroke="#d09070" stroke-width="2"/>
+        <path d="M172 210 Q185 218 172 226" stroke="#d09070" stroke-width="2" fill="none"/>
+        <ellipse cx="150" cy="208" rx="20" ry="6" fill="#7a4020" opacity=".8"/>
+        <!-- steam -->
+        <path d="M140 200 Q137 190 140 180" stroke="#c09080" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+        <path d="M150 198 Q147 188 150 178" stroke="#c09080" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+        <path d="M160 200 Q157 190 160 180" stroke="#c09080" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="150" cy="110" r="52" fill="#f5c8a0"/>
+        <!-- hair bun -->
+        <ellipse cx="150" cy="74" rx="52" ry="38" fill="#4a2a10"/>
+        <circle cx="150" cy="62" r="22" fill="#4a2a10"/>
+        <!-- cozy eyes -->
+        <path d="M130 110 Q138 103 146 110" stroke="#3a2010" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M154 110 Q162 103 170 110" stroke="#3a2010" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <!-- warm smile -->
+        <path d="M134 126 Q150 140 166 126" stroke="#d06070" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- cheeks rosy -->
+        <ellipse cx="124" cy="120" rx="11" ry="7" fill="#f0a0b0" opacity=".6"/>
+        <ellipse cx="176" cy="120" rx="11" ry="7" fill="#f0a0b0" opacity=".6"/>
+        <!-- hearts & sparkles -->
+        <text x="50" y="80" font-size="16" fill="#e8547a" opacity=".7">♥</text>
+        <text x="222" y="70" font-size="14" fill="#c2637a" opacity=".6">♥</text>
+        <text x="40" y="170" font-size="12" fill="#ffd070" opacity=".7">✦</text>
+        <text x="240" y="150" font-size="12" fill="#ffd070" opacity=".6">✦</text>
+      </svg>
+      <span class="g-label">Cosy mornings ☕</span>
+    </div>
+
+    <!-- Girl with music -->
+    <div class="g-cell" style="background:#e8f0ff;">
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="260" fill="#e8f0ff"/>
+        <circle cx="150" cy="150" r="120" fill="#d0dcf8" opacity=".4"/>
+        <!-- headphones -->
+        <path d="M100 108 Q100 65 150 65 Q200 65 200 108" stroke="#5060c0" stroke-width="8" fill="none"/>
+        <rect x="88" y="105" width="24" height="18" rx="6" fill="#5060c0"/>
+        <rect x="188" y="105" width="24" height="18" rx="6" fill="#5060c0"/>
+        <!-- head -->
+        <circle cx="150" cy="125" r="52" fill="#f5d0a8"/>
+        <!-- hair -->
+        <ellipse cx="150" cy="90" rx="52" ry="38" fill="#2a1808"/>
+        <path d="M100 118 Q82 155 86 195" stroke="#2a1808" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M200 118 Q218 155 214 195" stroke="#2a1808" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <!-- closed happy eyes -->
+        <path d="M130 122 Q138 115 146 122" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M154 122 Q162 115 170 122" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- big smile singing -->
+        <path d="M132 140 Q150 158 168 140" stroke="#d06070" stroke-width="3" fill="#ffe0e8" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <ellipse cx="120" cy="132" rx="12" ry="7" fill="#f0a0b0" opacity=".55"/>
+        <ellipse cx="180" cy="132" rx="12" ry="7" fill="#f0a0b0" opacity=".55"/>
+        <!-- body -->
+        <ellipse cx="150" cy="228" rx="55" ry="42" fill="#7080e0"/>
+        <rect x="122" y="170" width="56" height="65" rx="18" fill="#f5d0a8"/>
+        <!-- music notes floating -->
+        <text x="38" y="80" font-size="22" fill="#5060c0" opacity=".8">♫</text>
+        <text x="230" y="70" font-size="18" fill="#5060c0" opacity=".7">♪</text>
+        <text x="50" y="190" font-size="16" fill="#7080e0" opacity=".6">♩</text>
+        <text x="230" y="190" font-size="20" fill="#5060c0" opacity=".7">♬</text>
+        <text x="145" y="48" font-size="14" fill="#7080e0" opacity=".5">♪</text>
+      </svg>
+      <span class="g-label">Music is her world 🎵</span>
+    </div>
+
+    <!-- Girl laughing with friends -->
+    <div class="g-cell" style="background:#fff0f5;">
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="260" fill="#fff0f5"/>
+        <!-- 3 girls -->
+        <!-- girl 1 left -->
+        <ellipse cx="70" cy="230" rx="40" ry="42" fill="#4a9a6a"/>
+        <rect x="52" y="168" width="36" height="52" rx="14" fill="#f5c8a0"/>
+        <circle cx="70" cy="138" r="36" fill="#f5c8a0"/>
+        <ellipse cx="70" cy="112" rx="36" ry="26" fill="#8a4020"/>
+        <path d="M56 140 Q52 120 56 100" stroke="#8a4020" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M86 134 Q102 110 108 130" stroke="#f5c8a0" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M58 140 Q64 134 70 140" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M72 140 Q78 134 84 140" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M60 152 Q70 161 80 152" stroke="#d06070" stroke-width="2.5" fill="#ffeef2" stroke-linecap="round"/>
+        <ellipse cx="55" cy="146" rx="8" ry="5" fill="#f0a0b0" opacity=".5"/>
+        <ellipse cx="85" cy="146" rx="8" ry="5" fill="#f0a0b0" opacity=".5"/>
+
+        <!-- girl 2 middle -->
+        <ellipse cx="150" cy="235" rx="42" ry="40" fill="#e8547a"/>
+        <rect x="130" y="172" width="40" height="56" rx="15" fill="#f0b890"/>
+        <circle cx="150" cy="138" r="38" fill="#f0b890"/>
+        <ellipse cx="150" cy="110" rx="38" ry="28" fill="#1a0a08"/>
+        <path d="M114 132 Q98 100 108 115" stroke="#1a0a08" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M186 132 Q202 100 192 115" stroke="#1a0a08" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M136 136 Q144 128 152 136" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M148 136 Q156 128 164 136" stroke="#3a2010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M134 152 Q150 168 166 152" stroke="#d06070" stroke-width="3" fill="#ffeef2" stroke-linecap="round"/>
+        <ellipse cx="130" cy="147" rx="10" ry="6" fill="#f0a0b0" opacity=".55"/>
+        <ellipse cx="170" cy="147" rx="10" ry="6" fill="#f0a0b0" opacity=".55"/>
+
+        <!-- girl 3 right -->
+        <ellipse cx="230" cy="230" rx="40" ry="42" fill="#6060c0"/>
+        <rect x="212" y="168" width="36" height="52" rx="14" fill="#fdd8b0"/>
+        <circle cx="230" cy="138" r="36" fill="#fdd8b0"/>
+        <ellipse cx="230" cy="112" rx="36" ry="26" fill="#3a2010"/>
+        <path d="M214 133 Q195 108 205 118" stroke="#3a2010" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M194 128 Q180 150 186 175" stroke="#fdd8b0" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M218 140 Q224 134 230 140" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M230 140 Q236 134 242 140" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M220 152 Q230 161 240 152" stroke="#d06070" stroke-width="2.5" fill="#ffeef2" stroke-linecap="round"/>
+        <ellipse cx="215" cy="146" rx="8" ry="5" fill="#f0a0b0" opacity=".5"/>
+        <ellipse cx="245" cy="146" rx="8" ry="5" fill="#f0a0b0" opacity=".5"/>
+
+        <!-- laughing HA HA text -->
+        <text x="92" y="72" font-size="13" fill="#e8547a" opacity=".8" transform="rotate(-8 92 72)">ha</text>
+        <text x="178" y="55" font-size="14" fill="#c2637a" opacity=".8" transform="rotate(5 178 55)">haha</text>
+        <text x="38" y="120" font-size="11" fill="#e8547a" opacity=".6" transform="rotate(-12 38 120)">ha!</text>
+        <text x="248" y="95" font-size="12" fill="#c2637a" opacity=".7" transform="rotate(8 248 95)">hehe</text>
+        <text x="130" y="40" font-size="16" fill="#e8547a" opacity=".7">😄</text>
+      </svg>
+      <span class="g-label">Friends make life magic ✨</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ FEEL GOOD TIPS ══════════ -->
+<section id="tips">
+  <h2 class="sec-title reveal">🌈 Little Ways to Feel Happy</h2>
+  <p class="sec-sub reveal">tiny joys, big smiles</p>
+  <div class="tips-grid" id="tipsGrid"></div>
+</section>
+
+<!-- ══════════ FINALE ══════════ -->
+<section id="finale">
+  <div class="finale-title">You Are the<br>Main Character 👑<br>of Your Own Story</div>
+  <div class="finale-sub">And she lived happily ever after — starting today.</div>
+  <div class="finale-hearts">💕 🌸 💖 🌺 💗 🌷 💝</div>
+</section>
+
+<!-- ══════════ MUSIC PLAYER ══════════ -->
+<div id="musicPlayer">
+  <div class="music-panel" id="musicPanel">
+    <div class="music-panel-title">🎵 Happy Vibes 🎵</div>
+    <div class="song-display">
+      <div class="wave-bars" id="waveBars">
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+        <div class="wave-bar paused"></div>
+      </div>
+      <div class="song-name" id="songName">✨ Happy & Free</div>
+      <div class="song-artist" id="songArtist">🌸 feel-good vibes</div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="music-controls">
+      <button class="ctrl-btn ctrl-prev" onclick="prevSong()" title="Previous">⏮</button>
+      <button class="ctrl-btn ctrl-play" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn ctrl-next" onclick="nextSong()" title="Next">⏭</button>
+    </div>
+    <div class="song-list" id="songList"></div>
+  </div>
+  <button class="music-bubble" onclick="togglePanel()" title="Music Player">🎵</button>
+</div>
+
+<footer>Made with 💖 just for you · You deserve all the happiness in the world 🌸</footer>
+
+<script>
+// ── BUBBLES (replacing plain hearts a bit)
+const heartsBox = document.getElementById('heartsBox');
+const heartEmojis = ['💕','🌸','💖','✨','🌺','💗','🌷','⭐','🦋','🌻','💛','🌈','🫧','🎀','🍭'];
+for(let i=0;i<22;i++){
+  const h = document.createElement('div');
+  h.className = 'fheart';
+  h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  h.style.cssText = `left:${Math.random()*100}%;font-size:${0.8+Math.random()*1.4}rem;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+  heartsBox.appendChild(h);
+}
+// actual CSS bubbles
+for(let i=0;i<18;i++){
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const sz = 20+Math.random()*60;
+  b.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${10+Math.random()*14}s;animation-delay:${Math.random()*12}s;`;
+  heartsBox.appendChild(b);
+}
+
+// ── AFFIRMATION CARDS
+const affs = [
+  { icon:'🌸', text:'You are more beautiful than you will ever know, inside and out.', author:'— a reminder just for you' },
+  { icon:'💪', text:'Every challenge you have faced has made you stronger. You are resilient.', author:'— always remember this' },
+  { icon:'✨', text:'Your dreams are valid. Chase them. Every single one.', author:'— believe it' },
+  { icon:'💖', text:'You deserve love — the soft, gentle, wholesome kind — every single day.', author:'— you truly do' },
+  { icon:'🌈', text:'Your happiness matters. Put yourself first without any guilt.', author:'— self love is power' },
+  { icon:'🦋', text:'You are growing and becoming every single day. Be patient with yourself.', author:'— keep going' },
+  { icon:'🌟', text:'The world is genuinely better because you are in it. Do not forget that.', author:'— from the heart' },
+  { icon:'🍀', text:'Today, something wonderful is on its way to you. Open your arms.', author:'— trust the journey' },
+];
+const affGrid = document.getElementById('affGrid');
+affs.forEach((a,i) => {
+  const card = document.createElement('div');
+  card.className = 'aff-card';
+  card.style.transitionDelay = (i * 0.1) + 's';
+  card.innerHTML = `<span class="aff-icon">${a.icon}</span><div class="aff-text">${a.text}</div><div class="aff-author">${a.author}</div>`;
+  affGrid.appendChild(card);
+});
+
+// ── TIPS
+const tips = [
+  { icon:'☀️', title:'Morning Sunshine', desc:'Open your curtains first thing. Let the light in. Let the day in.' },
+  { icon:'💐', title:'Buy Yourself Flowers', desc:"Don't wait for someone else. Treat yourself. You're worth it." },
+  { icon:'📖', title:'Read Something Lovely', desc:'A chapter, a poem, a letter. Fill your mind with beautiful words.' },
+  { icon:'🎵', title:'Dance in the Kitchen', desc:'Put your favourite song on loud. Move. Sing. Nobody is watching.' },
+  { icon:'🍵', title:'Make Comfort Tea', desc:'Sit with it. Hold it warm. Breathe. You are exactly where you need to be.' },
+  { icon:'📝', title:'Write 3 Good Things', desc:'Every night: three things that were good today. Even tiny ones count.' },
+  { icon:'🌿', title:'Go Outside', desc:'Five minutes of fresh air. Feel the sky above you. You belong here.' },
+  { icon:'🤗', title:'Call Someone You Love', desc:"Tell them you love them. Their voice will make everything softer." },
+];
+const tipsGrid = document.getElementById('tipsGrid');
+tips.forEach((t,i) => {
+  const card = document.createElement('div');
+  card.className = 'tip-card';
+  card.style.transitionDelay = (i * 0.1) + 's';
+  card.innerHTML = `<span class="tip-icon">${t.icon}</span><div class="tip-title">${t.title}</div><div class="tip-desc">${t.desc}</div>`;
+  tipsGrid.appendChild(card);
+});
+
+// ── SCROLL REVEAL
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .aff-card, .tip-card').forEach(el => obs.observe(el));
+
+// ══════════════════════════════════════
+//  🎵 MUSIC PLAYER  (Web Audio synth)
+// ══════════════════════════════════════
+const songs = [
+  { name:'Happy & Free ✨',    artist:'🌸 feel-good vibes',   notes:[262,294,330,349,392,440,494,523], tempo:140, wave:'sine' },
+  { name:'Sweet Morning 🌅',   artist:'💛 warm sunshine',      notes:[330,294,262,294,330,330,330,0],   tempo:100, wave:'triangle' },
+  { name:'Bubble Pop 🫧',      artist:'💜 cute & bouncy',      notes:[523,494,440,392,440,494,523,0],   tempo:160, wave:'square' },
+  { name:'Garden Walk 🌺',     artist:'🌿 fresh & breezy',     notes:[392,330,349,294,330,262,294,330], tempo:120, wave:'sine' },
+  { name:'Starlight 🌟',       artist:'💫 dreamy night',       notes:[440,494,523,587,523,494,440,392], tempo:90,  wave:'triangle' },
+  { name:'Dance With Me 💃',   artist:'🎀 fun & joyful',       notes:[349,392,440,523,440,392,349,330], tempo:180, wave:'sine' },
+];
+
+let currentSong = 0;
+let isPlaying = false;
+let audioCtx = null;
+let noteInterval = null;
+let noteIndex = 0;
+let progressInterval = null;
+let progressPct = 0;
+
+// Build song list UI
+const songListEl = document.getElementById('songList');
+songs.forEach((s,i) => {
+  const item = document.createElement('div');
+  item.className = 'song-item' + (i===0?' active':'');
+  item.innerHTML = `<span class="song-num">${i+1}</span><span>${s.name}</span>`;
+  item.onclick = () => { selectSong(i); if(!isPlaying) togglePlay(); };
+  songListEl.appendChild(item);
+});
+
+function selectSong(i){
+  currentSong = i;
+  stopMusic();
+  updateSongDisplay();
+  document.querySelectorAll('.song-item').forEach((el,idx)=>el.classList.toggle('active',idx===i));
+  if(isPlaying) startMusic();
+}
+
+function updateSongDisplay(){
+  const s = songs[currentSong];
+  document.getElementById('songName').textContent = s.name;
+  document.getElementById('songArtist').textContent = s.artist;
+}
+
+function togglePanel(){
+  document.getElementById('musicPanel').classList.toggle('open');
+}
+
+function togglePlay(){
+  if(isPlaying){ stopMusic(); } else { startMusic(); }
+}
+
+function startMusic(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏸';
+  document.querySelectorAll('.wave-bar').forEach(b=>b.classList.remove('paused'));
+  noteIndex = 0;
+  playNextNote();
+  // progress bar
+  progressPct = 0;
+  const duration = (songs[currentSong].notes.length * (60000/songs[currentSong].tempo));
+  progressInterval = setInterval(()=>{
+    progressPct += 100/(duration/100);
+    if(progressPct >= 100){ progressPct = 0; }
+    document.getElementById('progressFill').style.width = progressPct + '%';
+  }, 100);
+}
+
+function stopMusic(){
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶';
+  document.querySelectorAll('.wave-bar').forEach(b=>b.classList.add('paused'));
+  clearInterval(noteInterval);
+  clearInterval(progressInterval);
+  noteInterval = null;
+}
+
+function playNextNote(){
+  if(!isPlaying) return;
+  const s = songs[currentSong];
+  const freq = s.notes[noteIndex % s.notes.length];
+  const interval = 60000 / s.tempo;
+  if(freq > 0 && audioCtx){
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = s.wave;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (interval/1000)*0.85);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + (interval/1000)*0.9);
+  }
+  noteIndex++;
+  if(noteIndex >= s.notes.length){ noteIndex = 0; }
+  noteInterval = setTimeout(playNextNote, interval);
+}
+
+function prevSong(){
+  selectSong((currentSong - 1 + songs.length) % songs.length);
+  if(isPlaying) startMusic();
+}
+function nextSong(){
+  selectSong((currentSong + 1) % songs.length);
+  if(isPlaying) startMusic();
+}
+
+updateSongDisplay();
+</script>
+</body>
+</html>
